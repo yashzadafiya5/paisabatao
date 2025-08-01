@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Transaction History - Paisa Batao{% endblock %}
+
+{% block content %}
+<div class="container-fluid pt-5">
+    <header class="page-header" data-aos="fade-down" data-aos-delay="100">
+        <h1><i class="fas fa-history me-2 text-primary-accent"></i> Full Transaction History</h1>
+        <p class="lead text-muted mt-3">Browse all your past expenses and income.</p>
+    </header>
+
+    <div class="row justify-content-center">
+        <div class="col-12" data-aos="fade-up" data-aos-delay="300">
+            <div class="section-card p-0">
+                <h3 class="mb-3 p-4">All Transactions</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Category</th>
+                                <th>Type</th>
+                                <th>Mode</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullExpenseTable"> {# Using a different ID from dashboard #}
+                            {% include 'partials/_expense_table.html' with expenses=expenses %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

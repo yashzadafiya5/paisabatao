@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Dashboard - Paisa Batao{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* In your CSS file */
+    #totalCard {
+        scroll-margin-top: 480px; /* Adjust as needed to provide a buffer */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid pt-5">
+    <div class="col-12" data-aos="fade-up" data-aos-delay="100">
+        <div class="hero-section">
+            <h3><i class="fas fa-gauge-high me-2 text-primary-accent"></i> Your Financial Dashboard</h3>
+            <p class="lead">Gain clarity and control over your money.</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-12 col-md-10" data-aos="fade-up" data-aos-delay="200">
+            <div class="section-card mic-search-card text-center">
+                <h3 class="text-light mb-3">Query Your Finances Instantly</h3>
+                {# Call startRecording() from custom.js #}
+                <div onclick="startRecording()" class="mic-icon-wrapper">
+                    <i class="fas fa-microphone"></i>
+                </div>
+                <small class="text-muted d-block mb-5">Speak or type for quick insights (e.g., "Food expenses this month", "Last week's income")</small>
+                <input type="text" id="transcript" class="form-control" placeholder="Your spoken command will appear here..." readonly>
+                {# The global message div is now outside this card for better placement consistent with alerts #}
+            </div>
+        </div>
+        <div class="row justify-content-center mb-1">
+            
+            <div class="col-lg-12 col-md-10">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" data-aos="fade-right">
+                      {{ message }}
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+                <div class="alert alert-info mt-4" id="msg" data-aos="fade-in" data-aos-delay="400">
+                    Use the mic or search box to explore your transaction data.
+                </div>
+            </div>
+            
+            
+
+        </div>
+        
+        <div class="row justify-content-center mb-4 mt-5"  style="display: none;" id="totalCard">
+            <div class="col-md-12">
+                <div class="card card-dark p-4 text-center py-5"> {# Increased vertical padding here #}
+                    <h4>Total Expense</h4>
+                    <h2 id="totalAmount">₹0</h2>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-12 mt-5">
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="500">
+                    <div class="section-card metric-card h-100">
+                        <h4>Total Spent This Month</h4>
+                        <h2 class="text-light">₹{{ monthly_total_debit|default:0|floatformat:2 }}</h2>
+                        <p class="text-muted">As of today, {{ current_date|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="600">
+                    <div class="section-card metric-card h-100">
+                        <h4>Total Income This Month</h4>
+                        <h2 class="text-light">₹{{ monthly_total_credit|default:0|floatformat:2 }}</h2>
+                        <p class="text-muted">Your earnings this period.</p>
+                    </div>
+                </div>
+                 <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="700">
+                    <div class="section-card metric-card h-100">
+                        <h4>Current Balance</h4>
+                        <h2 class="{% if monthly_balance >= 0 %}text-success{% else %}text-danger{% endif %}">₹{{ monthly_balance|default:0|floatformat:2 }}</h2>
+                        <p class="text-muted">Your financial standing.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-12 mt-5" data-aos="fade-up" data-aos-delay="900">
+            <div class="section-card">
+                <h3 class="text-light mb-4">Refine Your View</h3>
+                <form method="get" class="row g-3 text-light" id="filterForm">
+                    <div class="col-md-2">
+                        <label for="start_date" class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="start_date" name="start_date" value="{{ request.GET.start_date }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="end_date" class="form-label">End Date</label>
+                        <input type="date" class="form-control" id="end_date" name="end_date" value="{{ request.GET.end_date }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="">All</option>
+                            {% for cat_key, cat_value in category_keywords.items %} 
+                                <option value="{{ cat_key }}" {% if request.GET.category == cat_key %}selected{% endif %}>{{ cat_key }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label for="mode" class="form-label">Mode</label>
+                        <select class="form-select" id="mode" name="mode">
+                            <option value="">All</option>
+                            {% for mode_key, mode_value in mode_keywords.items %} 
+                                <option value="{{ mode_key }}" {% if request.GET.mode == mode_key %}selected{% endif %}>{{ mode_key }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label for="type" class="form-label">Type</label>
+                        <select class="form-select" id="type" name="type">
+                            <option value="">All</option>
+                            <option value="Credit" {% if request.GET.type == 'Credit' %}selected{% endif %}>Credit</option>
+                            <option value="Debit" {% if request.GET.type == 'Debit' %}selected{% endif %}>Debit</option>
+                        </select>
+                    </div>
+                    <div class="col-2 text-end mt-4">
+                        <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    </div>
+                </form>
+                <div class="row">
+                    <div class="col-md-9">
+                        <input type="text" class="form-control mt-3" id="manualSearch" placeholder="Or type a command (e.g., 'rent cash this month')">
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-search-command mt-3" onclick="searchFromBox()"><i class="fas fa-search me-2"></i> Search Command</button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <div class="col-12 mt-5" data-aos="fade-up" data-aos-delay="1000">
+            <div class="section-card p-0">
+                <h3 class="mb-3 p-4">Transaction History</h3>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Category</th>
+                                <th>Type</th>
+                                <th>Mode</th>
+                                <th>Description</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseTable">
+                            {% comment %} This content will be populated/updated by AJAX via _expense_table.html partial {% endcomment %}
+                            {% include 'partials/_expense_table.html' with expenses=expenses %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mt-5">
+            <div class="row g-4 justify-content-center">
+                <div class="col-lg-6 col-md-8" data-aos="fade-up" data-aos-delay="1100">
+                    <div class="section-card h-100">
+                        <h3 class="text-light mb-4">Visual Insights</h3>
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-area"></i>
+                            <p>Data visualizations coming soon! Analyze your spending trends here.</p>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div class="col-lg-6 col-md-8" data-aos="fade-up" data-aos-delay="1200">
+                    <div class="section-card advice-card-container h-100">
+                        <h3 class="text-light mb-4 text-center">Smart Spending Advice</h3>
+                        <div class="row row-cols-1 g-3">
+                            {% for item in category_advice %}
+                            <div class="col" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:1250 }}">
+                                <div class="advice-item-card h-100">
+                                    <h5 class="text-primary-accent mb-2">{{ item.category }}</h5>
+                                    <p class="mb-1"><strong>Spent:</strong> ₹{{ item.spent|floatformat:2 }}</p>
+                                    <p class="mb-3"><strong>Ideal:</strong> ₹{{ item.ideal|floatformat:2 }}</p>
+                                    <span class="badge {% if item.status == '🔴 Over Budget' %}bg-danger{% elif item.status == '🟡 Underutilized' %}bg-warning{% else %}bg-success{% endif %}">{{ item.status }}</span>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12 text-center text-muted py-3">
+                                <p>No spending advice available yet. Add more transactions or update your profile for personalized insights!</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{# No extra_js script block needed here anymore #}

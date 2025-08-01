@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Settings - Paisa Batao{% endblock %}
+
+{% block content %}
+<div class="container-fluid pt-5">
+    <header class="page-header" data-aos="fade-down" data-aos-delay="100">
+        <h1><i class="fas fa-cog me-2 text-primary-accent"></i> Settings</h1>
+        <p class="lead text-muted mt-3">Manage your app preferences and integrations.</p>
+    </header>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9" data-aos="fade-up">
+            <div class="section-card profile-card">
+                <h3 class="mb-4 text-light">App Preferences</h3>
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                      {{ message }}
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+
+                <p class="text-muted">This section is currently under development. Here you will be able to:</p>
+                <ul class="text-light">
+                    <li>Customize default categories and payment modes.</li>
+                    <li>Set spending limits for different categories.</li>
+                    <li>Integrate with banking APIs (future feature).</li>
+                    <li>Manage notifications.</li>
+                    <li>Change password and email settings.</li>
+                </ul>
+                <div class="alert alert-info mt-4 text-center">
+                    Stay tuned for more updates!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

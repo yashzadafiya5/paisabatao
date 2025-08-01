@@ -1,0 +1,31 @@
+{# expense_tracker/templates/partials/_expense_table.html #}
+
+{% comment %}
+    This template is used to render a portion of the expense table.
+    It expects a 'expenses' variable (iterable of Expense objects).
+{% endcomment %}
+
+{% if expenses %}
+    {% for expense in expenses %}
+    <tr>
+        <td>{{ expense.created_at.date|date:"M d, Y" }}</td>
+        <td>₹{{ expense.amount|floatformat:2 }}</td>
+        <td>{{ expense.category }}</td>
+        <td>
+            <span class="badge {% if expense.type == 'Debit' %}bg-danger{% else %}bg-success{% endif %}">
+                {{ expense.type }}
+            </span>
+        </td>
+        <td>{{ expense.payment_mode }}</td>
+        <td>{{ expense.description|default:"-" }}</td>
+        <td>
+            <a href="{% url 'edit_expense' expense.id %}" class="btn btn-sm btn-outline-primary me-2" title="Edit"><i class="fas fa-edit"></i></a>
+            <a href="{% url 'delete_expense' expense.id %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash-alt"></i></a>
+        </td>
+    </tr>
+    {% endfor %}
+{% else %}
+<tr>
+    <td colspan="7" class="text-center text-muted py-4">No transactions found for the selected criteria.</td>
+</tr>
+{% endif %}
